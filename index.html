@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conecta Mente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F3FB;--surface:#FFFFFF;--text:#1B1740;--muted:#5E5A80;--line:#DAD7EE;--c1:#E8504A;--c2:#0E9F7E;--c3:#6B49F0;--c4:#C77A00;--c5:#1B7FDB;--c6:#C23A94;--on:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#100E28;--surface:#1B1840;--text:#F1EFFF;--muted:#A9A5CF;--line:#33306A;--c1:#FF7468;--c2:#2FD3AA;--c3:#9D86FF;--c4:#FFB938;--c5:#4DADFF;--c6:#FF8FD0;--on:#100E28}}
+:root[data-theme="dark"]{--bg:#100E28;--surface:#1B1840;--text:#F1EFFF;--muted:#A9A5CF;--line:#33306A;--c1:#FF7468;--c2:#2FD3AA;--c3:#9D86FF;--c4:#FFB938;--c5:#4DADFF;--c6:#FF8FD0;--on:#100E28}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#1E1B4B;color:var(--text);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(40px,12vw,56px);font-weight:800;letter-spacing:-.03em}
+h2{font-size:24px;font-weight:800}
+p{margin:0}.muted{color:var(--muted)}
+canvas{position:fixed;inset:0;display:block}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#F1EFFF;font-weight:700}
+#cr{display:flex;gap:5px}
+.cry{width:24px;height:24px;background:var(--dc);opacity:.28;clip-path:polygon(50% 0,100% 38%,80% 100%,20% 100%,0 38%)}
+.cry.on{opacity:1}
+#stars{background:rgba(16,14,40,.6);border-radius:999px;padding:5px 12px;font-size:14px}
+#help{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 36px);z-index:25;border:0;border-radius:999px;padding:12px 16px;background:#FF7468;color:#12102B;font:700 14px "DM Sans",sans-serif;cursor:pointer;min-height:46px}
+#hov{position:fixed;inset:0;z-index:30;background:rgba(10,8,30,.72);display:flex;align-items:flex-end;justify-content:center}
+#hov[hidden]{display:none}
+.who{font-weight:700;color:var(--dc,var(--c3))}
+.hb{display:flex;gap:6px}
+#hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 56px);text-align:center;color:#C9C5F0;font-size:14px;pointer-events:none}
+#joy{position:fixed;left:calc(env(safe-area-inset-left,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);width:130px;height:130px;border-radius:50%;background:rgba(241,239,255,.14);border:2px solid rgba(241,239,255,.35);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(241,239,255,.75);transform:translate(-50%,-50%)}
+#ov{position:fixed;inset:0;background:rgba(10,8,30,.62);display:flex;align-items:flex-end;justify-content:center;touch-action:pan-y}
+#ov[hidden]{display:none}
+.sheet{background:var(--surface);color:var(--text);width:100%;max-width:540px;max-height:92%;overflow:auto;border-radius:26px 26px 0 0;border-top:6px solid var(--dc,var(--c3));padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 22px);-webkit-user-select:text;user-select:text}
+@media (min-width:600px){#ov{align-items:center}.sheet{border-radius:26px}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.btn{font:700 16px "DM Sans",sans-serif;border:0;border-radius:14px;padding:13px 20px;cursor:pointer;background:var(--text);color:var(--surface);min-height:48px}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line);padding:8px 14px;min-height:40px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.q{font-size:18px;margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);color:var(--text);border-radius:16px;padding:11px 14px;font:500 16px "DM Sans",sans-serif;cursor:pointer;min-height:46px;text-align:left}
+.chip[aria-pressed="true"]{background:var(--dc,var(--c3));border-color:var(--dc,var(--c3));color:var(--on)}
+.note{background:var(--bg);border-left:5px solid var(--dc,var(--c3));border-radius:12px;padding:12px 14px;margin:14px 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips .chip{border-radius:999px}
+textarea{width:100%;min-height:70px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--text);font:400 16px/1.4 "DM Sans",sans-serif;padding:12px}
+.att{font:800 22px/1.2 "Bricolage Grotesque","DM Sans",sans-serif;margin-top:4px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+.box ul{margin:6px 0 0;padding-left:20px}
+.foot{font-size:13px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="cr"></div><div id="stars">Estrelas 0/12</div></div>
+<div id="hint">Ande até os locais que brilham</div>
+<div id="joy" aria-label="Joystick"><i id="knob"></i></div>
+<div id="ov"></div>
+<button id="help" aria-label="Preciso de ajuda agora">Preciso de ajuda</button>
+<div id="hov" hidden></div>
+<script>
+var W=1400,H=1000,PR=64;
+var K=function(a,t,o,f){return{a:a,t:t,o:o,f:f}};
+var Z=[
+{n:"Praça das Emoções",s:"Emoções",d:"psi",e:"Olhar da Psicologia",v:"var(--c1)",c:"#FF7468",x:260,y:230,st:[
+K(2,"Você soube depois que o grupo combinou um rolê sem te chamar. O que você sente?",[["Chateado","Faz sentido. Ser deixado de fora costuma doer."],["Com raiva","A raiva avisa que algo te incomodou, e dá para usá-la para conversar."],["Triste","A tristeza mostra que aquilo importa para você."],["Tanto faz","Às vezes a gente disfarça o que sente. Perceber isso já ajuda."]],"Dar nome ao que sente ajuda a lidar com isso."),
+K(2,"Quando você está assim, o que costuma ajudar?",[["Conversar com alguém","Falar com alguém de confiança alivia."],["Respirar e dar um tempo","Uma pausa ajuda o corpo a desacelerar."],["Escrever, desenhar ou ouvir música","Pôr para fora de outro jeito também funciona."],["Fazer algo de que gosto","O prazer também é cuidado."]],"Vale ter mais de uma forma de se acalmar à mão."),
+K(0,"Seu corpo avisa quando algo não vai bem. Qual destes sinais você já sentiu?",[["Dor de barriga ou de cabeça antes de algo difícil","O corpo costuma reagir ao nervosismo."],["Coração acelerado","Acontece muito quando ficamos ansiosos ou com medo."],["Vontade de chorar sem saber por quê","Chorar também alivia a emoção."],["Muito sono ou muita agitação","O humor mexe com a energia do corpo."]],"Corpo e emoções conversam. Se os sinais continuarem, fale com alguém de confiança ou com a equipe de saúde."),
+K(0,"Você errou na frente da turma e deram risada. O que você faz?",[["Fico quieto e escondo o que senti","Guardar tudo pode deixar o sentimento mais pesado."],["Faço piada para disfarçar","Ajuda na hora, mas o incômodo pode continuar."],["Converso depois com um amigo ou adulto de confiança","Dividir alivia e faz você se sentir compreendido."]]),
+K(0,"Seu melhor amigo anda distante e você não sabe por quê. O que faz?",[["Pergunto se está tudo bem","Mostrar que você se importa abre espaço para ele falar."],["Me afasto também, de raiva","O afastamento dos dois pode aumentar o mal-entendido."],["Espero ele vir falar comigo","Pode demorar, e ele pode achar que você não liga."]]),
+K(1,"Um amigo postou algo que parece um pedido de ajuda indireto. Você...",[["Comenta na publicação","Um comentário público pode expor ele. Existe jeito mais reservado."],["Manda mensagem privada perguntando como ele está","Mostra cuidado sem expor. Se ele falar em se machucar, avise um adulto e vocês podem ligar para o 188 (CVV)."],["Espera ele falar pessoalmente","Esperar pode deixar ele sozinho por mais tempo."]],"Se um amigo falar em se machucar, não guarde segredo: avise um adulto de confiança."),
+K(1,"Você tirou uma nota ruim depois de semanas estudando, e todo mundo comenta as notas. Você...",[["Finjo que não ligo","Segurar tudo sozinho costuma pesar mais depois."],["Conto para alguém próximo como me senti","Dividir ajuda a ver que uma nota não define você."],["Passo a noite revisando sem dormir","Sem sono, o rendimento e o humor pioram."]]),
+K(1,"Há semanas você está irritado com tudo e com todos. O que faz?",[["Ignoro, deve passar","Às vezes passa, mas se dura semanas merece atenção."],["Tento entender o que mudou na minha vida","Olhar para sono, pressão e relações ajuda a entender."],["Converso com alguém de confiança ou com a equipe de saúde","É um bom caminho. Você não precisa esperar piorar."]],"Mudanças de humor que duram semanas merecem atenção e conversa.")
+]},
+{n:"Quadra do Corpo",s:"Corpo",d:"bio",e:"Olhar da Enfermagem",v:"var(--c2)",c:"#2FD3AA",x:1140,y:230,st:[
+K(2,"Você ficou até tarde no celular e acordou sem energia. O que ajuda hoje?",[["Me movimentar um pouco","O movimento desperta o corpo e melhora o humor."],["Beber água e comer algo","Hidratação e alimentação sustentam a energia."],["Fazer uma pausa e respirar","Pausas curtas ajudam a concentração."],["Dormir mais cedo hoje","O sono é a base do bem-estar."]],"Sono, comida e movimento influenciam como você se sente."),
+K(0,"Qual destas ideias ajuda a dormir melhor?",[["Deixar o celular longe da cama","A luz e as notificações atrapalham o sono."],["Ter um horário fixo para dormir","O corpo se acostuma com a rotina."],["Evitar refrigerante e energético à noite","Eles deixam o corpo mais agitado."],["Ouvir algo calmo antes de deitar","Relaxar ajuda o sono a chegar."]]),
+K(0,"No recreio você prefere ficar no celular, mas os amigos chamam para jogar bola. E agora?",[["Fico no celular","Tudo bem às vezes, mas mexer o corpo também faz bem."],["Vou um pouquinho e depois volto","Um meio-termo que dá certo."],["Chamo todo mundo para um jogo que todos gostem","Brincar junto cuida do corpo e dos vínculos."]]),
+K(0,"Você costuma pular o café da manhã e sente dor de cabeça na aula. O que ajuda?",[["Comer algo simples antes de sair","Uma refeição leve dá energia para a manhã."],["Tomar só um energético","Energético não substitui comida e pode agitar demais."],["Ficar sem comer até o almoço","O corpo sem energia dificulta aprender e se concentrar."]]),
+K(1,"Em uma festa, amigos oferecem bebida alcoólica. Você...",[["Aceito para me enturmar","A pressão do grupo é forte, mas o álcool faz mal ao cérebro em desenvolvimento e aumenta riscos."],["Digo que não quero e fico tranquilo","Dizer não é um direito, e amizade de verdade respeita isso."],["Aceito só um pouco, não deve dar nada","Cada pessoa reage de um jeito, e o risco existe desde o primeiro gole."]],"Você não precisa usar nada para ser aceito. Se tiver dúvidas ou já usa e quer conversar, a UBS e o CAPS acolhem sem julgamento."),
+K(1,"Entre estudo, curso e telas, o corpo costuma ficar por último. O que você consegue encaixar?",[["Uma caminhada ou atividade física","Movimento ajuda o humor e a disposição."],["Refeições em horários regulares","Comer com regularidade dá energia."],["Dormir o suficiente","O sono é a base do bem-estar."],["Uma pausa real, sem celular","Pausas ajudam a mente a descansar."]],"Cuidar do corpo também protege a saúde mental."),
+K(1,"Semana de simulado: você pensa em virar a noite estudando. O que faz?",[["Viro a noite, sono não importa","Sem dormir, a memória e o humor pioram."],["Estudo até certo horário e vou dormir","O sono ajuda a fixar o que você estudou."],["Tomo energético para aguentar","Pode causar taquicardia e ansiedade, e não repõe o sono."]])
+]},
+{n:"Rodinha de Conversa",s:"Relações",d:"soc",e:"Enfermagem e Psicologia juntas",v:"var(--c3)",c:"#9D86FF",x:700,y:500,st:[
+K(2,"Um colega manda: “vem matar a última aula, não seja chato”. Como você responde?",[["Vou para não ficar de fora","Ceder para ser aceito pode deixar culpa depois."],["Hoje não, mas bora no fim de semana?","Colocar limite com leveza mantém a amizade."],["Invento uma desculpa","Funciona na hora, mas dizer a verdade também é uma opção."]],"Saber dizer não, com respeito, é cuidar de você e da amizade."),
+K(0,"Uma colega é deixada de fora do grupo e zoada o tempo todo. O que você pode fazer?",[["Chamar para ficar com a gente","Incluir faz muita diferença."],["Avisar um adulto de confiança","Pedir ajuda também é cuidar."],["Conversar com ela depois","Mostrar que você se importa ajuda."],["Não sei o que fazer","Tudo bem. Um adulto de confiança pode orientar."]],"Zoar e excluir de forma repetida é bullying, e não é brincadeira."),
+K(0,"Você e um amigo brigaram por causa de um jogo e ele parou de falar com você. O que faz?",[["Peço desculpas pelo que fiz de errado","Reconhecer o erro ajuda a reaproximar."],["Espero ele voltar","Pode demorar muito, e a distância cresce."],["Falo mal dele para os outros","Isso aumenta a briga e machuca os dois."]]),
+K(0,"Um colega conta que está se machucando e pede segredo. O que você faz?",[["Guardo o segredo","Há segredos que não podem ser guardados quando alguém corre risco."],["Conto para um adulto de confiança, mesmo ele pedindo segredo","É um ato de cuidado. Ele precisa de ajuda."],["Tento resolver sozinho","É muito peso para você, e ele merece apoio de quem sabe ajudar."]],"Se alguém corre risco, avise um adulto. O CVV (188) também atende, de graça."),
+K(0,"Alguém que você mal conhece pede seu número e fotos pelas redes. O que faz?",[["Mando para não ser chato","Fotos podem ser usadas contra você. Você tem direito de dizer não."],["Não mando e aviso um adulto","Proteger a sua imagem e pedir ajuda é a atitude mais segura."],["Mando só uma foto comum","Mesmo assim, não é seguro enviar nada a quem você não conhece."]]),
+K(1,"Seu relacionamento ou amizade está te deixando mal, com ciúme, controle ou pressão. O que ajuda?",[["Conversar com a pessoa sobre limites","Dizer o que incomoda é um começo."],["Falar com alguém de confiança","Ter apoio ajuda a enxergar a situação."],["Dar um tempo na relação","Um tempo ajuda a pensar com clareza."],["Procurar a UBS ou outro serviço de apoio","A equipe pode orientar e acolher."]],"Relações saudáveis têm respeito e liberdade. Se houver ameaça ou agressão, procure um adulto, a UBS ou o Disque 100."),
+K(1,"Seu parceiro ou parceira insiste em ter relação sexual e você não está pronto. O que faz?",[["Cedo para não terminar","Ceder por medo pode machucar e deixar marcas."],["Digo que não estou pronto e que quero respeito","Dizer não é um direito. Quem respeita aceita."],["Invento desculpas sempre","Dá um alívio curto, mas a conversa honesta resolve melhor."]],"Só existe relação com consentimento livre. Se sofreu pressão ou violência, procure um adulto, a UBS ou o Disque 100. A UBS também orienta sobre prevenção e cuidados."),
+K(1,"Criaram um perfil falso no Instagram para zoar você, e a turma curtiu. O que faz?",[["Respondo com ofensas","Pode piorar a situação e te colocar em problemas."],["Guardo as provas, denuncio na plataforma e conto para um adulto","É o caminho mais seguro. Cyberbullying pode ser denunciado."],["Apago minha conta e fico quieto","Alivia na hora, mas não resolve nem protege você."]]),
+K(1,"No grupo da turma, os mais populares decidem quem entra e quem sai, e um colega foi excluído. Você...",[["Fico quieto para não ser o próximo","O medo é compreensível, mas o silêncio mantém a exclusão."],["Defendo o colega no grupo","Pode mudar o clima, se sentir segurança para isso."],["Mando mensagem de apoio no privado","Um gesto de cuidado que faz diferença para quem foi excluído."]]),
+K(1,"Um colega faz uma piada racista “de brincadeira” sobre um amigo seu. O que você faz?",[["Rio junto para não criar clima","O riso reforça a ofensa e machuca quem ouve."],["Digo que isso não é brincadeira","Mostrar que não aceita ajuda a mudar o ambiente."],["Apoio meu amigo depois e aviso a escola","Racismo é crime, e o acolhimento e a denúncia protegem."]],"Discriminação adoece. A escola e a UBS podem acolher e orientar.")
+]},
+{n:"Casa e Rotina",s:"Rotina",d:"soc",e:"Olhar da Enfermagem",v:"var(--c4)",c:"#FFB938",x:260,y:800,st:[
+K(2,"A semana de provas chegou e a agenda está lotada. O que você encaixa primeiro?",[["Sono e descanso","Dormir bem ajuda a aprender melhor."],["Uma pausa sem tela","Pausas ajudam a mente a organizar o que estudou."],["Um tempo com amigos","Conexão com pessoas protege o bem-estar."],["Só estudar","Estudar importa, e descansar também entra na conta."]],"Equilibrar estudo, descanso e lazer é um cuidado diário."),
+K(2,"Nem tudo que pesa depende só de você. Qual fator do seu entorno mais influencia o seu bem-estar?",[["Violência ou insegurança no bairro","A segurança do lugar pesa na saúde mental."],["Pouco acesso a lazer e esporte","Espaços de lazer protegem o bem-estar."],["Dificuldade para chegar à escola ou à UBS","Acesso aos serviços também é parte da saúde."],["Pressão da família ou da escola","Cobranças fortes sobrecarregam. Conversar ajuda."]],"O ambiente influencia a saúde. Por isso o cuidado envolve família, escola, comunidade e serviços de saúde."),
+K(0,"O que ajuda a organizar a semana na escola?",[["Um horário para estudar e outro para brincar","Tempo livre também faz bem."],["Arrumar a mochila na véspera","Menos correria, menos estresse."],["Pedir ajuda quando tenho dúvida","Perguntar é parte do aprender."],["Combinar a rotina com a família","A família pode ajudar a organizar."]]),
+K(0,"Você joga online todo dia e perde a hora da lição. O que ajuda?",[["Combinar um horário limite com a família","Combinados claros ajudam a equilibrar."],["Jogar só depois de terminar a lição","A recompensa depois do dever funciona bem."],["Deixar a lição para depois","Acumular tarefas aumenta o estresse."]]),
+K(0,"Em casa há muito barulho e é difícil estudar. O que você pode fazer?",[["Pedir um espaço na escola ou na biblioteca","Mudar de lugar ajuda a se concentrar."],["Combinar horários com a família","Conversar ajuda a achar um jeito."],["Desistir de estudar","Pedir ajuda é melhor do que desistir."]],"Nem sempre é fácil estudar em casa. A escola pode ajudar a achar alternativas."),
+K(1,"Se você trabalha, faz curso ou cuida de alguém além de estudar, como fica o seu descanso?",[["Consigo descansar o suficiente","Ótimo, vale manter esse equilíbrio."],["Fico sem tempo para mim","Isso pesa. Vale pensar no que dá para reorganizar."],["Preciso organizar melhor","Organizar também é cuidar de si."],["Prefiro não responder","Tudo bem, você não precisa responder."]],"Se a rotina estiver pesada demais, converse com alguém da escola ou da UBS."),
+K(1,"Nas redes, todo mundo parece produtivo o tempo todo e você se sente atrasado. O que faz?",[["Me comparo e me cobro mais","A comparação constante aumenta ansiedade e cansaço."],["Lembro que as redes mostram só recortes e foco no meu ritmo","Cada pessoa tem seu tempo, e descansar também é produtivo."],["Largo tudo","Desistir de vez também pesa. Dá para ajustar o ritmo."]]),
+K(1,"A violência no bairro limita onde você pode ir e voltar. Como isso afeta a sua rotina?",[["Evito sair e fico isolado","O isolamento pesa, e a insegurança não é culpa sua."],["Combino trajetos e horários com amigos e família","Estratégias coletivas aumentam a segurança."],["Prefiro não falar","Tudo bem, você não precisa falar."]],"O lugar onde vivemos pesa na saúde. Falar sobre isso na escola e na UBS ajuda a buscar apoio.")
+]},
+{n:"UBS do Bairro",s:"Apoio",d:"soc",e:"Olhar da Enfermagem",v:"var(--c5)",c:"#4DADFF",x:1140,y:800,st:[
+K(2,"Alguém está sofrendo violência em casa. Quem pode ajudar a proteger?",[["Conselho Tutelar","Ele protege os direitos de crianças e adolescentes."],["Disque 100","Recebe denúncias de violações de direitos, de graça."],["A escola","A escola também pode acionar a rede de proteção."],["A UBS","A equipe acolhe e encaminha para a rede."]],"Todos podem ajudar. Contar para um adulto de confiança é o primeiro passo."),
+K(2,"Quando a tristeza ou o sofrimento ficam muito fortes e duram muito tempo, qual serviço pode cuidar?",[["UBS","Acolhe e encaminha para o cuidado certo."],["CAPSi (Centro de Atenção Psicossocial infantojuvenil)","Cuida de crianças e adolescentes com sofrimento mental mais intenso."],["CVV (188)","Para conversar a qualquer hora, de graça."],["Todos podem ajudar","Isso mesmo."]],"Não precisa esperar piorar para pedir ajuda. Se pensar em se machucar ou sentir que não aguenta mais, procure um adulto agora ou ligue 188 (CVV) ou 192 (SAMU)."),
+K(2,"Você anda sobrecarregado há dias. A quem pode recorrer?",[["Um adulto da família","Pessoas próximas ajudam a carregar o peso."],["Um amigo ou amiga","Amigos escutam e acolhem."],["Professor ou professora","A escola também é rede de apoio."],["UBS ou profissional de saúde","A equipe está lá para escutar você."],["CVV, ligando 188","Atende 24 horas, de graça."]],"Ter mais de uma pessoa ou serviço de apoio faz diferença."),
+K(2,"Quando vale a pena procurar ajuda?",[["Quando me sinto sobrecarregado por vários dias","É um bom sinal para procurar apoio."],["Quando algo atrapalha meu sono ou meus estudos","Também é um bom motivo."],["Sempre que eu quiser conversar","Você não precisa esperar piorar."]],"Pedir ajuda é cuidado, e você não precisa passar por tudo sozinho."),
+K(0,"Você quer falar com alguém, mas tem vergonha. Qual é um primeiro passo possível?",[["Escrever o que sinto e mostrar para um adulto","Escrever facilita quando é difícil falar."],["Pedir para um amigo ir comigo à UBS","Ter companhia dá coragem."],["Esperar a vergonha passar","Às vezes demora, e você continua sozinho."]]),
+K(1,"Um amigo disse que não vê sentido em continuar. Você...",[["Digo que é fase e vai passar","Isso pode fazer ele se sentir ignorado."],["Escuto, não deixo sozinho e peço ajuda de um adulto, ou ligamos para o 188","É o mais importante: escutar, ficar junto e buscar ajuda."],["Prometo guardar segredo","Nesse caso, não dá para guardar. A vida dele importa mais."]],"Se alguém fala em acabar com a própria vida, busque ajuda agora: um adulto, o SAMU (192) ou o CVV (188).")
+]},
+{n:"Mirante da Esperança",s:"Sentido",d:"esp",e:"Enfermagem e Psicologia juntas",v:"var(--c6)",c:"#FF8FD0",x:700,y:880,st:[
+K(2,"Quando você pensa no que dá sentido aos seus dias, o que vem à cabeça?",[["Família e amigos","Os vínculos dão sentido a muita gente."],["Estudos e sonhos","Ter projetos de futuro é fonte de esperança."],["Fé, religião ou espiritualidade","A fé é força para muitas pessoas."],["Natureza, arte ou música","Esses momentos alimentam o sentido de viver."],["Ainda estou descobrindo","Tudo bem. Descobrir o que importa leva tempo."]],"Sentido e esperança fazem parte da saúde. Cada pessoa encontra o seu caminho, com ou sem religião."),
+K(2,"O que você faz para se sentir em paz?",[["Rezar ou meditar","Práticas de silêncio e de fé acalmam muita gente."],["Ouvir música","A música regula emoções e traz conforto."],["Ficar em contato com a natureza","A natureza acalma o corpo e a mente."],["Ficar em silêncio ou escrever","Dar espaço a si mesmo também é cuidado."],["Estar com quem eu amo","A presença de quem amamos traz paz."]],"Momentos de paz e de gratidão ajudam a atravessar as fases difíceis."),
+K(0,"O que te traz alegria e esperança?",[["Brincar e estar com os amigos","Alegria faz parte da saúde."],["Estar com a família","Os vínculos dão força."],["Animais, natureza ou música","Esses momentos acalmam e animam."],["Rezar ou ter fé","A fé é força para muita gente."],["Ainda não sei","Tudo bem, isso vem com o tempo."]]),
+K(1,"Como você imagina o seu futuro?",[["Cheio de planos","Ter planos dá direção."],["Com dúvidas, mas com esperança","Dúvidas fazem parte."],["Difícil de imaginar","Muita gente sente isso. Conversar ajuda."],["Prefiro não responder","Tudo bem."]],"É normal ter dúvidas sobre o futuro. Se pensar nele traz muita angústia, converse com alguém de confiança.")
+]}
+];
+var TR=[[500,120],[900,130],[110,500],[1290,500],[470,640],[930,650],[540,900],[480,390],[920,370],[110,980],[1300,980],[700,90]];
+var cv=document.getElementById("c"),cx=cv.getContext("2d"),ov=document.getElementById("ov"),vw,vh,dp;
+var done,got,stars,P,mode,keys={},jx=0,jy=0,cool,part,tm=0,last=0,face=0,att="";
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function rs(){dp=Math.min(window.devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*dp;cv.height=vh*dp;cv.style.width=vw+"px";cv.style.height=vh+"px"}
+addEventListener("resize",rs);rs();
+function reset(){done=Z.map(function(){return 0});got=[];cool=Z.map(function(){return 0});part=[];P={x:700,y:640};var s=7;stars=[];
+while(stars.length<12){s=(s*9301+49297)%233280;var x=60+s/233280*(W-120);s=(s*9301+49297)%233280;var y=60+s/233280*(H-120);
+if(Z.every(function(z){return Math.hypot(z.x-x,z.y-y)>110})&&TR.every(function(t){return Math.hypot(t[0]-x,t[1]-y)>50}))stars.push({x:x,y:y,d:0})}
+hud()}
+function hud(){$("cr").innerHTML=Z.map(function(z,i){return '<span class="cry'+(done[i]?' on':'')+'" style="--dc:'+z.c+'"></span>'}).join("");
+$("stars").textContent="Estrelas "+stars.filter(function(s){return s.d}).length+"/12"}
+function burst(x,y,c,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=60+Math.random()*140;part.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8,c:c})}}
+addEventListener("keydown",function(e){keys[e.key.toLowerCase()]=1;if(mode==="play"&&e.key.indexOf("Arrow")===0)e.preventDefault()});
+addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=0});
+var joy=$("joy"),kn=$("knob"),jid=null;
+function jm(e){var r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),R=r.width/2-8;if(m>R){dx*=R/m;dy*=R/m}jx=dx/R;jy=dy/R;kn.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
+function je(e){if(e.pointerId===jid){jid=null;jx=jy=0;kn.style.transform="translate(-50%,-50%)"}}
+joy.addEventListener("pointerdown",function(e){jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(x){}jm(e)});
+joy.addEventListener("pointermove",function(e){if(e.pointerId===jid)jm(e)});
+joy.addEventListener("pointerup",je);joy.addEventListener("pointercancel",je);
+function upd(dt){var ax=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+jx,ay=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+jy,m=Math.hypot(ax,ay);
+if(m>1){ax/=m;ay/=m}
+if(m>.05){P.x+=ax*200*dt;P.y+=ay*200*dt;face=Math.atan2(ay,ax)}
+P.x=Math.max(18,Math.min(W-18,P.x));P.y=Math.max(18,Math.min(H-18,P.y));
+TR.forEach(function(t){var d=Math.hypot(P.x-t[0],P.y-t[1]);if(d<42&&d>0){P.x=t[0]+(P.x-t[0])/d*42;P.y=t[1]+(P.y-t[1])/d*42}});
+stars.forEach(function(s){if(!s.d&&Math.hypot(P.x-s.x,P.y-s.y)<28){s.d=1;burst(s.x,s.y,"#FFD966",10);hud()}});
+Z.forEach(function(z,i){var d=Math.hypot(P.x-z.x,P.y-z.y);if(d>PR+50)cool[i]=0;if(d<PR&&!done[i]&&!cool[i]){cool[i]=1;openZ(i)}});
+part.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});part=part.filter(function(p){return p.l>0})}
+function draw(){cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle="#17143A";cx.fillRect(0,0,vw,vh);
+var camx=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,P.x-vw/2)),camy=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,P.y-vh/2));
+cx.save();cx.translate(-camx,-camy);cx.fillStyle="#1E1B4B";cx.fillRect(0,0,W,H);
+cx.fillStyle="#2E2A6E";for(var gx=0;gx<=W;gx+=40)for(var gy=0;gy<=H;gy+=40)cx.fillRect(gx,gy,2,2);
+cx.strokeStyle="#2A2766";cx.lineWidth=46;cx.lineCap="round";cx.beginPath();Z.forEach(function(z){if(z!==Z[2]){cx.moveTo(700,500);cx.lineTo(z.x,z.y)}});cx.stroke();
+cx.strokeStyle="#4A44A0";cx.lineWidth=3;cx.strokeRect(0,0,W,H);
+TR.forEach(function(t){cx.fillStyle="#1F5C54";cx.beginPath();cx.arc(t[0],t[1],30,0,6.28);cx.fill();cx.fillStyle="#2F8A78";cx.beginPath();cx.arc(t[0]-5,t[1]-6,18,0,6.28);cx.fill()});
+Z.forEach(function(z,i){var p=1+Math.sin(tm*2+i)*.05;cx.globalAlpha=.25;cx.fillStyle=z.c;cx.beginPath();cx.arc(z.x,z.y,PR*1.5*p,0,6.28);cx.fill();cx.globalAlpha=done[i]?1:.9;cx.beginPath();cx.arc(z.x,z.y,PR*.8,0,6.28);cx.fill();cx.globalAlpha=1;
+cx.fillStyle="#17143A";cx.font="800 34px sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(done[i]?"✓":String(i+1),z.x,z.y+2);
+cx.fillStyle="#F1EFFF";cx.font="700 15px 'DM Sans',sans-serif";cx.fillText(z.n,z.x,z.y-PR*1.5-8)});
+stars.forEach(function(s){if(s.d)return;cx.save();cx.translate(s.x,s.y+Math.sin(tm*3+s.x)*3);cx.rotate(tm);cx.fillStyle="#FFD966";cx.beginPath();cx.moveTo(0,-11);cx.lineTo(8,0);cx.lineTo(0,11);cx.lineTo(-8,0);cx.closePath();cx.fill();cx.restore()});
+part.forEach(function(p){cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,5,5)});cx.globalAlpha=1;
+cx.fillStyle="rgba(0,0,0,.3)";cx.beginPath();cx.ellipse(P.x,P.y+16,16,6,0,0,6.28);cx.fill();
+cx.fillStyle="#F1EFFF";cx.beginPath();cx.arc(P.x,P.y,18,0,6.28);cx.fill();
+cx.fillStyle="#17143A";var ex=Math.cos(face)*5,ey=Math.sin(face)*4;cx.beginPath();cx.arc(P.x-6+ex,P.y-3+ey,3,0,6.28);cx.arc(P.x+6+ex,P.y-3+ey,3,0,6.28);cx.fill();
+cx.restore()}
+function loop(t){var dt=Math.min(.05,(t-last)/1000||0);last=t;tm+=dt;if(mode==="play")upd(dt);draw();requestAnimationFrame(loop)}
+function show(h){ov.hidden=false;ov.innerHTML=h;$("help").style.display="none"}
+function hide(){ov.hidden=true;ov.innerHTML="";mode="play";keys={};$("help").style.display=""}
+var CFG={age:null,loc:null};
+var LOC={escola:{n:"Escola",t:"Procure a coordenação, o orientador educacional ou um professor de confiança. A escola trabalha junto com a UBS no Programa Saúde na Escola."},ubs:{n:"UBS",t:"Procure a equipe da UBS: enfermagem, psicologia e agentes comunitários de saúde."},caps:{n:"CAPS",t:"Fale com a equipe do CAPS que acompanha você ou procure a UBS do seu bairro."}};
+var AGE=["12 a 14 anos","15 a 18 anos"];
+function loadQ(){var q=new URLSearchParams(location.search),a=q.get("idade"),l=q.get("local");if(a==="12-14")CFG.age=0;else if(a==="15-18")CFG.age=1;if(LOC[l])CFG.loc=l}
+function menu(){mode="menu";if(CFG.age===null||CFG.loc===null)setup();else welcome()}
+function setup(){mode="menu";show('<div class="sheet"><h2>Configuração do jogo</h2><p class="muted" style="margin-top:6px">Para responsáveis ou profissionais da escola, da UBS ou do CAPS. O adulto escolhe antes de entregar o aparelho ao adolescente.</p><p class="q" style="margin-bottom:6px"><b>Faixa etária</b></p><div class="opts" id="ag">'+AGE.map(function(t,i){return '<button class="chip" data-i="'+i+'" aria-pressed="'+(CFG.age===i)+'">'+t+'</button>'}).join("")+'</div><p class="q" style="margin:14px 0 6px"><b>Onde o jogo será usado</b></p><div class="opts" id="lc">'+Object.keys(LOC).map(function(k){return '<button class="chip" data-k="'+k+'" aria-pressed="'+(CFG.loc===k)+'">'+LOC[k].n+'</button>'}).join("")+'</div><div class="row"><button class="btn" id="go">Continuar</button></div><p class="foot">Dica: para abrir já configurado, acrescente ao endereço do jogo ?idade=12-14 ou ?idade=15-18 e &local=escola, ubs ou caps.</p></div>');
+function ok(){$("go").disabled=CFG.age===null||CFG.loc===null}
+Array.prototype.forEach.call(ov.querySelectorAll("#ag .chip"),function(b){b.onclick=function(){CFG.age=+b.dataset.i;Array.prototype.forEach.call(ov.querySelectorAll("#ag .chip"),function(x){x.setAttribute("aria-pressed",x===b)});ok()}});
+Array.prototype.forEach.call(ov.querySelectorAll("#lc .chip"),function(b){b.onclick=function(){CFG.loc=b.dataset.k;Array.prototype.forEach.call(ov.querySelectorAll("#lc .chip"),function(x){x.setAttribute("aria-pressed",x===b)});ok()}});
+ok();$("go").onclick=welcome}
+function welcome(){mode="menu";show('<div class="sheet"><h1>Conecta Mente</h1><p class="muted" style="margin:6px 0 14px;font-size:18px">Conhecer, sentir e cuidar</p><p>Passeie pelo bairro e conquiste 6 cristais, vivendo situações do dia a dia e escolhendo o que fazer em cada uma, um para cada parte do seu cuidado: corpo, mente, convivência, comunidade e sentido. Use o joystick (ou as setas e WASD) para andar, entre nos locais que brilham e colete as estrelas pelo caminho.</p><p style="margin-top:10px">Não tem resposta certa, nota nem diagnóstico. Você pode sair de qualquer atividade, e nada do que você escolher é salvo.</p><p class="foot" style="margin-top:12px">Faixa etária: '+AGE[CFG.age]+' | Local: '+LOC[CFG.loc].n+'</p><div class="row"><button class="btn" id="pl">Jogar</button><button class="btn ghost" id="cf">Trocar configuração</button></div><p class="foot">Atividade educativa de promoção da saúde, feita por estudantes de Enfermagem. Não substitui o atendimento de um profissional.</p></div>');
+$("pl").onclick=function(){reset();hide()};$("cf").onclick=setup}
+function pick(z){var p=z.st.filter(function(x){return x.a===2||x.a===CFG.age}).sort(function(){return Math.random()-.5});return p.slice(0,3)}
+function help(){var prev=mode;mode="ov";var h=$("hov");h.hidden=false;h.innerHTML='<div class="sheet" style="--dc:var(--c1)"><h2>Preciso de ajuda agora</h2><p class="q">Você não está sozinho. Se estiver em perigo, ou pensando em se machucar ou em tirar a própria vida, procure ajuda agora.</p><div class="box"><ul><li><b>SAMU: 192</b>, para emergências</li><li><b>CVV: 188</b>, apoio emocional 24 horas, de graça</li><li><b>Disque 100</b>, para denunciar violência contra crianças e adolescentes</li></ul></div><p>'+LOC[CFG.loc||"ubs"].t+'</p><p style="margin-top:8px">Avise agora um adulto de confiança. Não precisa explicar tudo: basta dizer que precisa de ajuda.</p><div class="row"><button class="btn" id="hx">Voltar ao jogo</button></div></div>';$("hx").onclick=function(){h.hidden=true;h.innerHTML="";mode=prev;keys={}}}
+function openZ(i){mode="ov";var z=Z[i],k=0,S=pick(z);
+(function r(){var s=S[k];show('<div class="sheet" style="--dc:'+z.v+'"><div class="bar"><b>'+z.n+'</b><span class="hb"><button class="btn ghost" id="hp">Ajuda</button><button class="btn ghost" id="x">Sair</button></span></div><p class="muted"><span class="who">'+z.e+'</span> • Carta '+(k+1)+' de '+S.length+'</p><p class="q">'+esc(s.t)+'</p><div class="opts">'+s.o.map(function(o,j){return '<button class="chip" data-j="'+j+'">'+esc(o[0])+'</button>'}).join("")+'</div><div id="fb"></div></div>');
+$("x").onclick=hide;$("hp").onclick=help;
+Array.prototype.forEach.call(ov.querySelectorAll(".chip"),function(b){b.onclick=function(){Array.prototype.forEach.call(ov.querySelectorAll(".chip"),function(x){x.disabled=true});b.setAttribute("aria-pressed","true");
+$("fb").innerHTML='<div class="note"><p>'+s.o[+b.dataset.j][1]+(s.f?' '+s.f:'')+'</p></div><button class="btn" id="nx">'+(k<S.length-1?'Próxima carta':'Pegar o cristal')+'</button>';
+$("nx").onclick=function(){if(k<S.length-1){k++;r()}else{done[i]=1;hud();burst(z.x,z.y,z.c,40);hide();if(done.every(Boolean))setTimeout(finish,900)}}}})})()}
+function finish(){mode="ov";att="";var n=stars.filter(function(s){return s.d}).length;
+var CARE=["Dormir um pouco mais cedo","Conversar com alguém de confiança","Fazer uma pausa sem tela","Me movimentar um pouco","Reservar tempo para o que gosto","Procurar a UBS quando precisar"];
+show('<div class="sheet"><h2>Você conquistou os 6 cristais</h2><p class="muted" style="margin-top:6px">Estrelas coletadas: '+n+' de 12. Agora escolha uma pequena atitude de cuidado para levar para a sua rotina.</p><div class="box"><b>Seu cuidado é integral</b><ul><li>Biológico: corpo, sono, alimentação e movimento</li><li>Psicológico: emoções e jeitos de lidar com elas</li><li>Social: relações, rotina, comunidade e serviços de saúde</li><li>Espiritual: sentido, esperança e paz</li></ul><p style="margin-top:8px">Uma dimensão influencia a outra: dormir mal pesa no humor, que mexe nas amizades, que mudam o sentido que encontramos nos dias.</p></div><div class="chips">'+CARE.map(function(t){return '<button class="chip" aria-pressed="false">'+t+'</button>'}).join("")+'</div><textarea id="own" placeholder="Ou escreva a sua própria atitude" aria-label="Minha atitude"></textarea><p class="muted" style="margin-top:12px">Minha atitude de cuidado</p><p class="att" id="att">Escolha acima</p><p class="muted" style="margin-top:6px">Tire um print para guardar.</p><div class="box"><b>Sua rede de apoio</b><p>'+LOC[CFG.loc].t+'</p><ul><li>Conselho Tutelar e CAPSi: peça à equipe os contatos do seu território</li><li>CVV: ligue 188, 24 horas, gratuito</li><li>Disque 100: denúncia de violência contra crianças e adolescentes</li><li>SAMU: ligue 192 em caso de emergência</li></ul></div><div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="wk">Continuar passeando</button></div><p class="foot">Atividade educativa, sem finalidade diagnóstica. Se algo estiver pesando, fale com alguém de confiança ou com a equipe da UBS.</p></div>');
+var ch=ov.querySelectorAll(".chip"),own=$("own"),a=$("att");
+Array.prototype.forEach.call(ch,function(b){b.onclick=function(){var on=b.getAttribute("aria-pressed")==="true";Array.prototype.forEach.call(ch,function(x){x.setAttribute("aria-pressed","false")});if(!on){b.setAttribute("aria-pressed","true");a.textContent=b.textContent;own.value=""}else a.textContent="Escolha acima"}});
+own.oninput=function(){Array.prototype.forEach.call(ch,function(x){x.setAttribute("aria-pressed","false")});a.textContent=own.value.trim()||"Escolha acima"};
+$("again").onclick=function(){reset();hide()};$("wk").onclick=hide}
+$("help").onclick=help;loadQ();reset();menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
